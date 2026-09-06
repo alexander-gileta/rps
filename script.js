@@ -10,15 +10,21 @@ function getComputerChoice() {
     }
 }
 
-function getHumanChoice() {
-    let humanSelection = prompt('Make your choice');
-    return humanSelection;
+function getHumanChoice(buttonElement) {
+    switch (buttonElement.classList[0]) {
+        case 'user-choice-btn-scissors':
+            return 'scissors';
+        case 'user-choice-btn-paper':
+            return 'paper';
+        case 'user-choice-btn-rock':
+            return 'rock';
+    }
 }
 
 function playGame() {
     let humanScore = 0;
     let computerScore = 0;
-
+    let gameOver = false;
     function playRound(humanChoice, computerChoice) {
         humanChoice = humanChoice.toLowerCase();
         switch (humanChoice) {
@@ -70,37 +76,34 @@ function playGame() {
         }
     }
 
+    const userChoiceSection = document.querySelector("#user-choice-section");
+    const resultsSection = document.querySelector("#results-section");
+    const scoreSection = document.querySelector("#score-section");
 
-    let humanSelection = getHumanChoice();
-    let computerSelection = getComputerChoice();
+    userChoiceSection.addEventListener("click", (e) => {
+        const button = e.target.closest('button');
+        if (!button || gameOver) return;
+        let humanSelection = getHumanChoice(button);
+        let computerSelection = getComputerChoice();
+        resultsSection.textContent = playRound(humanSelection, computerSelection);
 
-    console.log(playRound(humanSelection, computerSelection));
+        scoreSection.textContent = `You: ${humanScore} | Computer: ${computerScore}`;
 
-    humanSelection = getHumanChoice();
-    computerSelection = getComputerChoice();
-    console.log(playRound(humanSelection, computerSelection));
+        if (humanScore === 5 || computerScore === 5) {
+            gameOver = true;
 
-    humanSelection = getHumanChoice();
-    computerSelection = getComputerChoice();
-    console.log(playRound(humanSelection, computerSelection));
-
-    humanSelection = getHumanChoice();
-    computerSelection = getComputerChoice();
-    console.log(playRound(humanSelection, computerSelection));
-
-    humanSelection = getHumanChoice();
-    computerSelection = getComputerChoice();
-    console.log(playRound(humanSelection, computerSelection));
-
-    console.log(`Human vs computer score: ${humanScore} : ${computerScore}`);
-
-    if (humanScore > computerScore) {
-        console.log("You won the game!");
-    } else if (computerScore > humanScore) {
-        console.log("Computer won the game!");
-    } else {
-        console.log("It's a draw!");
+            if (humanScore === 5) {
+                resultsSection.textContent =
+                    `You won the game! Final score: ${humanScore} - ${computerScore}`;
+            } else {
+                resultsSection.textContent =
+                    `Computer won the game! Final score: ${humanScore} - ${computerScore}`;
+            }
+        }
     }
+    );
+
+
 }
 
 playGame();
